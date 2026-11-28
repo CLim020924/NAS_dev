@@ -9,17 +9,18 @@ def unseal(data):
  try:return ctypes.string_at(out.pbData,out.cbData)
  finally:ctypes.windll.kernel32.LocalFree(out.pbData)
 def decrypt_process(archive,folder):
- openssl=shutil.which('openssl') or r'C:\Program Files\Git\usr\bin\openssl.exe'
+ age=str(folder/'age.exe') if (folder/'age.exe').exists() else shutil.which('age')
+ assert age,'age executable not found'
  log=(folder/'verify-private.log').open('wb')
  fd,keypath=tempfile.mkstemp(prefix='.recovery-key-',suffix='.tmp',dir=folder)
  try:
   with os.fdopen(fd,'wb') as f:f.write(unseal((folder/'recovery-key.dpapi').read_bytes()));f.flush();os.fsync(f.fileno())
-  proc=subprocess.Popen([openssl,'cms','-decrypt','-binary','-inform','DER','-in',str(archive),'-recip',str(folder/'recovery-cert.pem'),'-inkey',keypath],stdout=subprocess.PIPE,stderr=log)
-  proc.stdout.peek(1) # OpenSSL has loaded and closed the key before first output.
+  proc=subprocess.Popen([age,'--decrypt','--identity',keypath,str(archive)],stdout=subprocess.PIPE,stderr=log)
+  proc.stdout.peek(1) # age has loaded and closed the identity before first output.
  finally:os.unlink(keypath)
  return proc,log
 def verify(folder):
- folder=Path(folder);archive=folder/'nas-full-backup.tar.cms'
+ folder=Path(folder);archive=folder/'nas-full-backup.tar.age'
  proc,log=decrypt_process(archive,folder);manifest=None;seen=set();computed={};total=0;files=0;last=time.monotonic();start=last
  try:
   with tarfile.open(fileobj=proc.stdout,mode='r|') as tf:
@@ -51,9 +52,9 @@ def verify(folder):
     elif expected['type']=='directory':assert member.isdir()
     elif expected['type']=='symlink':assert member.issym() and member.linkname==expected['link']
     if time.monotonic()-last>30:print(json.dumps({'phase':'verify','files':files,'GiB':round(total/2**30,2),'elapsed_min':round((time.monotonic()-start)/60,1)}),flush=True);last=time.monotonic()
-  # Drain CMS padding/trailing output so OpenSSL can finish and validate its cipher stream.
+  # Drain any trailing data so age verifies authentication of the entire stream.
   while proc.stdout.read(1024*1024):pass
-  assert proc.wait()==0,'CMS decryption failed; inspect private log'
+  assert proc.wait()==0,'age authentication/decryption failed; inspect private log'
   assert seen==set(manifest['entries']) and files==manifest['regular_files'] and total==manifest['regular_bytes']
  finally:
   if proc.poll() is None:proc.kill();proc.wait()
@@ -63,11 +64,11 @@ def verify(folder):
  print(json.dumps(result),flush=True)
 if __name__=='__main__':
  if len(sys.argv)>1 and sys.argv[1]=='smoke':
-  folder=Path(sys.argv[2]);p,log=decrypt_process(folder/'smoke.cms',folder);data=p.stdout.read();assert p.wait()==0 and data==b'NAS-RECOVERY-SMOKE';log.close();print('RSA/CMS/DPAPI encryption round-trip PASS')
+  folder=Path(sys.argv[2]);p,log=decrypt_process(folder/'smoke.age',folder);data=p.stdout.read();assert p.wait()==0 and data==b'NAS-RECOVERY-SMOKE';log.close();print('RSA/age/DPAPI encryption round-trip PASS')
  elif len(sys.argv)>1 and sys.argv[1]=='decrypt-tar':
   destination=Path(sys.argv[2]);folder=Path(sys.argv[3]) if len(sys.argv)>3 else HERE
   assert not destination.exists(),'Refusing to overwrite destination'
-  p,log=decrypt_process(folder/'nas-full-backup.tar.cms',folder)
+  p,log=decrypt_process(folder/'nas-full-backup.tar.age',folder)
   with destination.open('xb') as f:
    while True:
     chunk=p.stdout.read(8*1024*1024)
