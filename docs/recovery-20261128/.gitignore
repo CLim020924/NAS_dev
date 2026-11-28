@@ -8,6 +8,12 @@
 *.dpapi
 *.pem
 *.key
+*.bundle
+*.pfx
+*.p12
+*.env
+/recovery-key*
+/__backup_manifest__.json
 .env*
 snapshot/
 private/

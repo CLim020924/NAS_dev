@@ -1,6 +1,7 @@
 """Verify (default) or extract a NAS recovery archive using this Windows profile."""
 from pathlib import Path,PurePosixPath
 import ctypes,ctypes.wintypes as W,subprocess,json,hashlib,tarfile,time,sys,os,shutil,tempfile
+from concurrent.futures import ThreadPoolExecutor
 HERE=Path(__file__).resolve().parent
 class BLOB(ctypes.Structure):_fields_=[('cbData',W.DWORD),('pbData',ctypes.POINTER(ctypes.c_ubyte))]
 def unseal(data):
@@ -17,6 +18,16 @@ def decrypt_process(archive,folder):
  return proc,log
 def verify(folder):
  folder=Path(folder);archive=folder/'nas-full-backup.tar.age'
+ expected_archive=json.loads((folder/'archive-transfer.json').read_text())
+ def hash_stored_archive():
+  h=hashlib.sha256();size=0
+  with archive.open('rb') as f:
+   while True:
+    chunk=f.read(8*1024*1024)
+    if not chunk:break
+    h.update(chunk);size+=len(chunk)
+  return h.hexdigest(),size
+ pool=ThreadPoolExecutor(max_workers=1);cipher_hash=pool.submit(hash_stored_archive)
  proc,log=decrypt_process(archive,folder);manifest=None;seen=set();computed={};total=0;files=0;last=time.monotonic();start=last
  try:
   with tarfile.open(fileobj=proc.stdout,mode='r|') as tf:
@@ -55,7 +66,10 @@ def verify(folder):
  finally:
   if proc.poll() is None:proc.kill();proc.wait()
   log.close()
- result={'archive_verification':'PASS','all_file_hashes':'PASS','ownership_modes_and_links':'PASS','verified_files':files,'verified_bytes':total,'verified_entries':len(seen),'elapsed_seconds':round(time.monotonic()-start,1),'database':manifest['summary'],'key_protection':'Windows CurrentUser DPAPI; same profile required'}
+  pool.shutdown(wait=True)
+ stored_hash,stored_bytes=cipher_hash.result()
+ assert stored_hash==expected_archive['sha256'] and stored_bytes==expected_archive['bytes'],'Stored archive SHA-256 differs from source'
+ result={'archive_verification':'PASS','stored_archive_sha256':stored_hash,'stored_archive_bytes':stored_bytes,'all_file_hashes':'PASS','ownership_modes_and_links':'PASS','verified_files':files,'verified_bytes':total,'verified_entries':len(seen),'elapsed_seconds':round(time.monotonic()-start,1),'database':manifest['summary'],'key_protection':'Windows CurrentUser DPAPI; same profile required'}
  (folder/'VERIFICATION.json').write_text(json.dumps(result,indent=2))
  print(json.dumps(result),flush=True)
 if __name__=='__main__':
