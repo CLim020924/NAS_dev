@@ -129,3 +129,13 @@ Git 기록은 복제·백업·로그에 오래 남아 삭제가 어렵습니다.
 일반 웹 채팅처럼 사용자의 PC에서 명령을 실행할 수 없는 ChatGPT는 이 문서를
 읽더라도 NAS를 직접 수정할 수 없습니다. 또한 GitHub 권한만으로는 Tailnet과
 SSH 권한이 생기지 않습니다.
+
+
+## 2026-11-28 Hayeon administrator account
+
+- Hayeon's dedicated Linux account is `hayeon`, home `/home/hayeon`.
+- From Hayeon's Windows PowerShell: `ssh -i (Join-Path $env:USERPROFILE '.ssh/id_nas') -o IdentitiesOnly=yes hayeon@100.80.39.112`.
+- The existing hy-pc ED25519 public key is registered for this account. Password login is disabled for hayeon. Full passwordless sudo is explicitly authorized: use `sudo -i` for system administration or access to protected project files.
+- Existing limchanyoung and hayeon SSH sessions can coexist. Shared files and services remain shared; concurrent edits must still be coordinated.
+- Server-side verification passed: correct ownership and modes, `sshd -t`, effective publickey-only policy, `visudo -c`, and hayeon `sudo -n id -u` returned `0`. Existing administrator SSH remains functional.
+- Hayeon's own PC must still verify `whoami` = `hayeon` and `sudo -n id -u` = `0`. Keep the old limchanyoung public-key registration until that succeeds, then remove only that hy-pc key from the old account.

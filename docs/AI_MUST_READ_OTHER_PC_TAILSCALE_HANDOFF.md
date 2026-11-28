@@ -250,3 +250,13 @@ SSH alias `nas`로 Debian NAS에 접속한 뒤 기존 프로젝트 메모리를 
 말고 각각 실제 명령으로 확인하라. Cloudflare/DNS/nginx/OnlyOffice/HWP 설정은
 현재 연결 작업과 무관하므로 변경하지 마라.
 ```
+
+
+## 2026-11-28 Hayeon administrator account
+
+- Hayeon's dedicated Linux account is `hayeon`, home `/home/hayeon`.
+- From Hayeon's Windows PowerShell: `ssh -i (Join-Path $env:USERPROFILE '.ssh/id_nas') -o IdentitiesOnly=yes hayeon@100.80.39.112`.
+- The existing hy-pc ED25519 public key is registered for this account. Password login is disabled for hayeon. Full passwordless sudo is explicitly authorized: use `sudo -i` for system administration or access to protected project files.
+- Existing limchanyoung and hayeon SSH sessions can coexist. Shared files and services remain shared; concurrent edits must still be coordinated.
+- Server-side verification passed: correct ownership and modes, `sshd -t`, effective publickey-only policy, `visudo -c`, and hayeon `sudo -n id -u` returned `0`. Existing administrator SSH remains functional.
+- Hayeon's own PC must still verify `whoami` = `hayeon` and `sudo -n id -u` = `0`. Keep the old limchanyoung public-key registration until that succeeds, then remove only that hy-pc key from the old account.

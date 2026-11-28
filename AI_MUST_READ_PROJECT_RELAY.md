@@ -2507,3 +2507,14 @@ Windows 노트북에 실제 설치·업데이트하고 종료/재실행/시작 �
 
 - Record completion: updated Request_Archive, Patch_Log, Network_Config, Generated_Check and pending client verification row in docs/NAS_PROJECT_LOG.xlsx. Artifact-tool export was reopened: all original cell values preserved, five appended rows verified, changed rows visually reviewed. NAS workbook source hash checked before atomic replacement.
 - Final verification: target key fingerprint SHA256:iPr2AaHYw2X9TjoMot5/WHauFftnwVTveqrqcF9kSXs; client signing test remains pending.
+
+## 2026-11-28 Hayeon separate Linux administrator account
+
+- User requested a separate account with all access, including full server administration. Authorized account name: hayeon; supplied hy-pc public key; SSH-key-only login and passwordless sudo. Client login verification remains pending.
+- Created hayeon with home /home/hayeon, shell /bin/bash, sudo group. Password was not set or shared.
+- Registered exactly one hy-pc ED25519 key for hayeon; fingerprint SHA256:iPr2AaHYw2X9TjoMot5/WHauFftnwVTveqrqcF9kSXs. Home 750, .ssh 700, authorized_keys 600, ownership hayeon. Existing limchanyoung registration retained until client verifies the new account.
+- Verification correction: account creation, public key and full sudo were successful, but the first effective SSH policy assertion failed: existing key-only rule applied only to limchanyoung; hayeon inherited global PasswordAuthentication=yes / AuthenticationMethods=any. Account password remains locked. Adding a hayeon-specific key-only rule before finalizing.
+- Corrected policy with /etc/ssh/sshd_config.d/98-hayeon-key-only.conf; sshd syntax and effective hayeon publickey-only policy verified, SSH service reloaded without terminating sessions. Full sudo validated by visudo and runuser -u hayeon -- sudo -n id -u = 0. Server configuration complete; actual hy-pc private-key login remains unverified. Workbook/handoff synchronization pending.
+
+- Completion: bootstrap and other-PC handoff now document hayeon key-only SSH, full sudo, simultaneous sessions and client verification commands. Workbook updated with seven appended rows and the existing PENDING-HY-PC-SSH-20261128 row updated in place. Reimport preserved all original values outside that authorized pending row; changed records rendered and reviewed. Workbook replaced only after source hash verification.
+- Final boundary: server-side account/key/sudo/SSH policy configuration verified; no access to Hayeon private key and no claim of remote-client SSH success. Existing limchanyoung hy-pc key retained pending new-account login success.
