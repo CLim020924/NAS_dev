@@ -2526,3 +2526,10 @@ Windows 노트북에 실제 설치·업데이트하고 종료/재실행/시작 �
 - OS: GIGABYTE GP-AG4500G, /dev/nvme0n1p2 mounted at /, ext4: total 455G, used 110G, available 323G, use 26%.
 - NAS data: Crucial CT2000P3PSSD8, /dev/nvme1n1p1 mounted at /mnt/nas, ext4: total 1.8T, used 142G, available 1.6T, use 9%.
 - Device numbering differs from older snapshots; identify by model and mount rather than fixed nvme index. No storage or service configuration changed. Values are df -h binary units rounded for display.
+
+
+## 2026-11-28 NAS Docker usage check
+
+- User asked whether NAS uses Docker. Live docker ps shows one running container: onlyoffice, image onlyoffice/documentserver, host port 8080 to container 80, container 443 not published.
+- Main NAS backend msp-backend is online under host PM2 as root; docker, nginx and pm2-root services active. Architecture is hybrid host services plus Docker OnlyOffice, not the whole NAS running in Docker.
+- docker system df: 7 images / 6.52GB, one active container / 836.6MB writable size, 14 local volumes / 106.8MB, no build cache. No containers, images, volumes or configuration changed.
