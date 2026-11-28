@@ -2518,3 +2518,11 @@ Windows 노트북에 실제 설치·업데이트하고 종료/재실행/시작 �
 
 - Completion: bootstrap and other-PC handoff now document hayeon key-only SSH, full sudo, simultaneous sessions and client verification commands. Workbook updated with seven appended rows and the existing PENDING-HY-PC-SSH-20261128 row updated in place. Reimport preserved all original values outside that authorized pending row; changed records rendered and reviewed. Workbook replaced only after source hash verification.
 - Final boundary: server-side account/key/sudo/SSH policy configuration verified; no access to Hayeon private key and no claim of remote-client SSH success. Existing limchanyoung hy-pc key retained pending new-account login success.
+
+
+## 2026-11-28 NAS storage usage check
+
+- User asked current NAS storage usage. Read-only live SSH df -hT and lsblk verified actual mounts and disk models.
+- OS: GIGABYTE GP-AG4500G, /dev/nvme0n1p2 mounted at /, ext4: total 455G, used 110G, available 323G, use 26%.
+- NAS data: Crucial CT2000P3PSSD8, /dev/nvme1n1p1 mounted at /mnt/nas, ext4: total 1.8T, used 142G, available 1.6T, use 9%.
+- Device numbering differs from older snapshots; identify by model and mount rather than fixed nvme index. No storage or service configuration changed. Values are df -h binary units rounded for display.
