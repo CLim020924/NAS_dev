@@ -2495,3 +2495,15 @@ Windows 노트북에 실제 설치·업데이트하고 종료/재실행/시작 �
 - 운영 검증: Chrome에서 실제 `/signup`의 입력칸이 정확히 세 개이고 관리자 승인 안내·버튼이 보이는 것을 확인했다. 데이터를 남기지 않는 공개 API 실패 경계로 누락·짧은 비밀번호·불일치 400과 사용 중 ID 409를 확인했다. 내부·공개 HTTP 200, 필수 6서비스 enabled+active, `msp-backend` online, PM2 save를 확인했다.
 - 유지 경계: 공개 UI를 다시 복잡한 조직 양식으로 만들지 않는다. 단순화를 이유로 해시 저장, 비밀번호 확인, ID/메일 예약, pending quota, 관리자 승인 전 로그인 차단을 제거하지 않는다. 초대 메타데이터는 사용자가 입력한 공개 필드가 아니라 검증된 invite 토큰에서만 파생한다. Cloudflare/DNS/nginx/OnlyOffice/HWP 설정은 변경하지 않았다.
 - 메모리 기록: 정본 `docs/NAS_PROJECT_LOG.xlsx`의 Request_Archive, Patch_Log, Do_Not_Break, Feature_Index, Relation_Map, Code_Map, API_Routes, Generated_Check를 갱신했다. 변경 행 재수입·렌더와 수식 오류 0건을 확인했다. 기존 `??` 검색 8건은 모두 인코딩 파손 사례를 설명하는 과거 기록과 실제 사용자 문장으로, 이번에 새로 생긴 깨짐은 없다.
+
+
+## 2026-11-28 hy-pc SSH public key registration
+
+- User authorized registration of the supplied hy-pc ED25519 public key for limchanyoung. No private key or password was used.
+- Verified existing trusted SSH from chan to 100.80.39.112: user limchanyoung, host chanyoung; Tailnet shows NAS as nas-server and peer hy at 100.112.58.112 (peer/key ownership not independently confirmed).
+- Registration: {"result": "added", "matches": 1, "before_lines": 4, "after_lines": 5, "fingerprint": ["256 SHA256:iPr2AaHYw2X9TjoMot5/WHauFftnwVTveqrqcF9kSXs hy-pc (ED25519)"], "backup": "/home/limchanyoung/.ssh/authorized_keys.before-hy-pc-20261128T064808Z", "ssh_dir_mode": "0o700", "authorized_keys_mode": "0o600"}
+- Existing entries preserved; SSH directory 700 and authorized_keys 600. No password authentication or Tailscale policy changes.
+- Remaining verification: hy-pc must execute ssh with its own id_nas private key; server registration alone does not verify client signing. Workbook update pending.
+
+- Record completion: updated Request_Archive, Patch_Log, Network_Config, Generated_Check and pending client verification row in docs/NAS_PROJECT_LOG.xlsx. Artifact-tool export was reopened: all original cell values preserved, five appended rows verified, changed rows visually reviewed. NAS workbook source hash checked before atomic replacement.
+- Final verification: target key fingerprint SHA256:iPr2AaHYw2X9TjoMot5/WHauFftnwVTveqrqcF9kSXs; client signing test remains pending.
