@@ -2541,3 +2541,8 @@ Windows 노트북에 실제 설치·업데이트하고 종료/재실행/시작 �
 - Assessment: host Docker shares the Linux kernel and physical resources; separate Linux accounts plus Hayeon host NOPASSWD sudo do not enforce isolation. Earlier all-admin authorization created hayeon with unrestricted host sudo; it remains active.
 - Proposed boundary for one physical machine: dedicated VM with its own OS, bounded CPU/RAM/disk, app/DB/nginx/Docker/tunnel and credentials; restrict network access to NAS private services and do not share NAS files or host Docker socket. Hayeon administers the guest only, requiring removal of host administrative access and old limchanyoung shared-key access during a coordinated migration. No such changes performed in this review.
 - VM still shares host hardware/power/reboot failures. Separate hardware or externally hosted server is required to separate those failure domains; shared networking must also be considered. Final deployment choice and VM feasibility verification pending.
+
+## 2026-11-28 Full NAS recovery backup
+
+- User authorized sanitized Git recovery documentation, separate DB/files backup and verification. Live capacity: OS 323GiB free, data 142GiB used; destination Windows PC has ~639GiB free. Backup staging is root-only /var/backups/nas-recovery-20261128, outside user data and Git.
+- Account separation clarification: physical resource sharing is acceptable; no VM installation or permission changes requested. Starting live precopy; short app/OnlyOffice pause planned only for final sync and consistent DB snapshot. Secrets must remain in encrypted off-NAS archive, not public Git.
