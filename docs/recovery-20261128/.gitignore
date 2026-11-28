@@ -1,0 +1,15 @@
+# Private recovery payloads belong in the separate encrypted backup.
+*.sql
+*.sql.*
+*.dump
+*.tar
+*.tar.*
+*.age
+*.dpapi
+*.pem
+*.key
+.env*
+snapshot/
+private/
+*inspect*.json
+*pm2*.json

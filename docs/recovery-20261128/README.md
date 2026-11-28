@@ -48,7 +48,12 @@ before reinstalling Windows or relying on a different recovery PC.
    Never import the test dump into the current production server as a test.
 5. Load archived Docker images. Recreate OnlyOffice using the private Docker
    inspect/mount inventory; restore each mapped volume while its container is
-   stopped. Restore its archived configuration before starting it.
+   stopped. Restore its archived configuration before starting it. Nginx has
+   symlinks into sibling `/etc/onlyoffice` paths: assemble `onlyoffice`, `nginx`
+   and `supervisor` under a common `/etc` tree and copy that tree together.
+   Copying the Nginx subtree alone can be rejected by Docker's symlink checks.
+   For restore tests, use copies of the backup volumes, never the production
+   volumes or the sole backup mounted read-write.
 6. Restore the app tree and private environment locally, install dependencies
    from lockfiles when needed, and restore the root PM2 process definition.
    Review paths and environment before starting the backend.

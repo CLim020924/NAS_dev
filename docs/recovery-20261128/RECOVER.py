@@ -12,12 +12,8 @@ def decrypt_process(archive,folder):
  age=str(folder/'age.exe') if (folder/'age.exe').exists() else shutil.which('age')
  assert age,'age executable not found'
  log=(folder/'verify-private.log').open('wb')
- fd,keypath=tempfile.mkstemp(prefix='.recovery-key-',suffix='.tmp',dir=folder)
- try:
-  with os.fdopen(fd,'wb') as f:f.write(unseal((folder/'recovery-key.dpapi').read_bytes()));f.flush();os.fsync(f.fileno())
-  proc=subprocess.Popen([age,'--decrypt','--identity',keypath,str(archive)],stdout=subprocess.PIPE,stderr=log)
-  proc.stdout.peek(1) # age has loaded and closed the identity before first output.
- finally:os.unlink(keypath)
+ proc=subprocess.Popen([age,'--decrypt','--identity','-',str(archive)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log)
+ proc.stdin.write(unseal((folder/'recovery-key.dpapi').read_bytes()));proc.stdin.close()
  return proc,log
 def verify(folder):
  folder=Path(folder);archive=folder/'nas-full-backup.tar.age'
