@@ -1,0 +1,10 @@
+{
+  "encryption_tool": "age v1.3.2",
+  "official_release": "https://github.com/FiloSottile/age/releases/tag/v1.3.2",
+  "windows_asset": "age-v1.3.2-windows-amd64.zip",
+  "windows_asset_sha256": "f48d8f8f9ebe903ab5027ed067652f2cc1db94bc206976430133b905dcd8e8c7",
+  "linux_asset": "age-v1.3.2-linux-amd64.tar.gz",
+  "linux_asset_sha256": "cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10",
+  "verification": "Downloaded from the official release; both complete distribution archives matched the GitHub release asset SHA-256 before execution.",
+  "identity_protection": "RSA-3072 private identity protected with Windows CurrentUser DPAPI; private identity is never stored in Git."
+}

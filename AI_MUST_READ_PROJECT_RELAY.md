@@ -2546,3 +2546,6 @@ Windows 노트북에 실제 설치·업데이트하고 종료/재실행/시작 �
 
 - User authorized sanitized Git recovery documentation, separate DB/files backup and verification. Live capacity: OS 323GiB free, data 142GiB used; destination Windows PC has ~639GiB free. Backup staging is root-only /var/backups/nas-recovery-20261128, outside user data and Git.
 - Account separation clarification: physical resource sharing is acceptable; no VM installation or permission changes requested. Starting live precopy; short app/OnlyOffice pause planned only for final sync and consistent DB snapshot. Secrets must remain in encrypted off-NAS archive, not public Git.
+- Live precopy completed: /mnt/nas (rsync exit 0).
+- Live precopy completed: /home/limchanyoung/my-service-platform (rsync exit 0).
+- Live precopy completed: /home/hayeon (rsync exit 0).
