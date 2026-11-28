@@ -2533,3 +2533,11 @@ Windows 노트북에 실제 설치·업데이트하고 종료/재실행/시작 �
 - User asked whether NAS uses Docker. Live docker ps shows one running container: onlyoffice, image onlyoffice/documentserver, host port 8080 to container 80, container 443 not published.
 - Main NAS backend msp-backend is online under host PM2 as root; docker, nginx and pm2-root services active. Architecture is hybrid host services plus Docker OnlyOffice, not the whole NAS running in Docker.
 - docker system df: 7 images / 6.52GB, one active container / 836.6MB writable size, 14 local volumes / 106.8MB, no build cache. No containers, images, volumes or configuration changed.
+
+
+## 2026-11-28 Academy/NAS isolation requirement
+
+- User now explicitly requires complete separation between Hayeon academy website and existing NAS project, asking whether Docker alone achieves this.
+- Assessment: host Docker shares the Linux kernel and physical resources; separate Linux accounts plus Hayeon host NOPASSWD sudo do not enforce isolation. Earlier all-admin authorization created hayeon with unrestricted host sudo; it remains active.
+- Proposed boundary for one physical machine: dedicated VM with its own OS, bounded CPU/RAM/disk, app/DB/nginx/Docker/tunnel and credentials; restrict network access to NAS private services and do not share NAS files or host Docker socket. Hayeon administers the guest only, requiring removal of host administrative access and old limchanyoung shared-key access during a coordinated migration. No such changes performed in this review.
+- VM still shares host hardware/power/reboot failures. Separate hardware or externally hosted server is required to separate those failure domains; shared networking must also be considered. Final deployment choice and VM feasibility verification pending.
